@@ -25,6 +25,7 @@ h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line
 h2{font-size:clamp(26px,3.4vw,36px);text-wrap:balance}h3{font-size:20px;margin-bottom:10px}
 p{margin:0 0 12px}small{font-size:13px}
 .band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.foot{border-top:1px solid var(--line);margin-top:32px;padding-top:20px;padding-bottom:32px;color:var(--mute);font-size:14px}.foot a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -510,6 +511,7 @@ input[type=range]{width:100%;accent-color:var(--ink);height:28px}
   </div>
 </section>
 </main>
+<footer class="band foot"><p><span class="en">Kinlattice beta, free for personal use · <a href="https://github.com/ismaelrodgar/kinlattice" target="_blank" rel="noopener noreferrer">Source on GitHub</a> · Family and Business editions are coming: <a href="https://github.com/ismaelrodgar/kinlattice/issues/1" target="_blank" rel="noopener noreferrer">join the waitlist</a></span><span class="es">Kinlattice beta, gratis para uso personal · <a href="https://github.com/ismaelrodgar/kinlattice" target="_blank" rel="noopener noreferrer">Código en GitHub</a> · Llegan las versiones Familia y Empresa: <a href="https://github.com/ismaelrodgar/kinlattice/issues/1" target="_blank" rel="noopener noreferrer">apúntate a la lista de espera</a></span></p></footer>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script>/*BUNDLE*/</script>
 </body>

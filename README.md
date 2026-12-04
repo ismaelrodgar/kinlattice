@@ -56,6 +56,10 @@ npm run build           # writes dist/index.html
 
 The cryptography comes from the dependency-free [noble](https://paulmillr.com/noble/) libraries by Paul Miller and from [scure-bip39](https://github.com/paulmillr/scure-bip39). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
+## Paid editions
+
+The beta stays free for personal use. Paid editions are in preparation: **Personal** and **Family** (up to 7 people), and **Small business**, **Business** and **Enterprise** for companies. To be told when they open, [join the waitlist](https://github.com/ismaelrodgar/kinlattice/issues/1).
+
 ## License
 
 Kinlattice is **source-available, not open source**. It is released under the [PolyForm Strict License 1.0.0](LICENSE).
