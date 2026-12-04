@@ -22,14 +22,14 @@ The interface is in English and Spanish and picks the language of your device.
 1. Download [`dist/index.html`](dist/index.html).
 2. Open it in an up-to-date browser (Chrome, Edge, Firefox or Safari).
 
-No installation, no account. Fonts load from Google Fonts when online; everything else works offline.
+No installation, no account, no network: the file carries its own fonts, and its Content-Security-Policy forbids any connection. It runs a self-test against known answers each time it opens.
 
 ## Why it is built this way
 
 Kinlattice-1 does not invent any cryptography. It stacks NIST and IETF standards, each with an independent key, so an attacker would have to break all of them at once:
 
 - **Key encapsulation:** ML-KEM-1024 (FIPS 203, the highest security level) combined with X25519.
-- **Signatures:** ML-DSA-87 (FIPS 204, highest level), bound to the recipient.
+- **Signatures:** ML-DSA-87 (FIPS 204, highest level), bound to both people and to a signed date.
 - **Symmetric layers:** XChaCha20-Poly1305 inside AES-256-GCM, with keys from HKDF-SHA-512.
 - **Passwords:** Argon2id with 64 MiB of memory and 3 passes.
 
@@ -38,7 +38,8 @@ The full format is described in [PROTOCOL.md](PROTOCOL.md).
 ## What it does not do
 
 - It does not protect your bank or exchange accounts: those live on their servers. The “My level” checklist is what protects them.
-- It cannot help if malware already controls your device.
+- It cannot help if malware already controls your device or browser.
+- It does not sync between devices: each device keeps its own encrypted copy.
 - If you lose a vault password or your 24 words, nobody can recover the data.
 - It has not had an independent security audit yet. Treat it as a beta.
 
@@ -46,8 +47,9 @@ The full format is described in [PROTOCOL.md](PROTOCOL.md).
 
 ```bash
 npm ci
-npm test        # 24 tests: round trips, wrong passwords, tampering, forged senders
-npm run build   # writes dist/index.html
+npm test                # unit tests and fuzzing
+npm run crossvalidate   # interoperability with independent Python implementations
+npm run build           # writes dist/index.html
 ```
 
 The cryptography comes from the dependency-free [noble](https://paulmillr.com/noble/) libraries by Paul Miller and from [scure-bip39](https://github.com/paulmillr/scure-bip39). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
@@ -59,7 +61,7 @@ Kinlattice is **source-available, not open source**. It is released under the [P
 - **Allowed:** personal and non-commercial use, including by charities, schools and public institutions.
 - **Not allowed:** selling it, commercial use, modified versions and redistribution.
 
-The bundled third-party libraries keep their own MIT licenses.
+The bundled third-party libraries and fonts keep their own licenses (MIT and SIL Open Font License 1.1).
 
 Commercial editions (Family and Business) and commercial licenses are available from the author, [@ismaelrodgar](https://github.com/ismaelrodgar). “Kinlattice” is the project’s name and brand.
 

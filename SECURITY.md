@@ -2,6 +2,19 @@
 
 Kinlattice is a public beta and has not had an independent security audit yet.
 
+## What has been checked
+
+- Unit tests and fuzzing on every change (`npm test`), and a two-way cross-check against independent Python implementations of every primitive (`npm run crossvalidate`).
+- The offline file has a strict Content-Security-Policy: no network, no `eval`, only its own three scripts.
+- Inputs are bounded: Argon2 cost parameters, name lengths, payload lengths and padding are checked before use.
+- Keys are wiped from memory on lock, and the app locks itself after 5 minutes without activity.
+
+## Known limits
+
+- JavaScript cannot guarantee that every copy of a secret is erased from memory, and it cannot defend against a compromised browser, extension or operating system.
+- The password strength meter is a cautious estimate, not a guarantee.
+- A contact's fingerprint protects you only if you compare it by phone or in person.
+
 ## Reporting a vulnerability
 
 Please do not open a public issue. Use GitHub's private vulnerability reporting for this repository (the **Security** tab, then **Report a vulnerability**), and include:

@@ -2,13 +2,13 @@
 <html lang="en" data-l="en">
 <head>
 <meta charset="utf-8">
+<!--CSP-->
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kinlattice</title>
 <script>try{var kl=localStorage.getItem('kinlattice.lang')}catch(e){}if(kl!=='en'&&kl!=='es')kl=((navigator.language||'en').toLowerCase().indexOf('es')===0)?'es':'en';document.documentElement.lang=kl;document.documentElement.setAttribute('data-l',kl)</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
+/*FONTS*/
 /* VOICE work tool for a family, serious and calm, plain words in English and Spanish
    IDEA a bank vault: combination dial, steel door layers, safe-deposit slips
    PICTURE the combination dial that fills to your security score
@@ -108,6 +108,10 @@ input[type=file]{font:15px Inter,sans-serif;max-width:100%}
 .field .btn{background:var(--fink);color:var(--field);border-color:var(--fink)}
 .field .msg,.field .meter{color:inherit}
 .scroll{overflow-x:auto}
+.alert{background:var(--warn);color:var(--bg);font-weight:700;padding-top:14px;padding-bottom:14px}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;vertical-align:2px}
+.tag.ok{background:var(--ok);color:var(--bg)}.tag.no{border:1.5px solid var(--warn);color:var(--warn)}
+.fwarn{color:var(--warn);font-weight:600;margin:8px 0 0;flex-basis:100%}
 @media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
 </style>
 
@@ -137,6 +141,7 @@ input[type=file]{font:15px Inter,sans-serif;max-width:100%}
 @media(max-width:860px){.lv{grid-template-columns:minmax(0,1fr)}.lv .field{position:static}}
 </style>
 <main>
+<div id="selftest" class="alert band" role="alert" hidden></div>
 <section id="p-level" class="band panel" role="tabpanel">
   <div class="wrap lv">
     <aside class="field" aria-live="polite">
@@ -198,7 +203,7 @@ input[type=file]{font:15px Inter,sans-serif;max-width:100%}
         <p class="msg" id="d-msg" aria-live="polite"></p>
         <div id="d-res" hidden>
           <textarea id="d-text" readonly hidden></textarea>
-          <div class="file-ok" id="d-filebox" hidden><span id="d-fname"></span><button class="btn dl" id="d-save"><span class="en">Download file</span><span class="es">Descargar archivo</span></button></div>
+          <div class="file-ok" id="d-filebox" hidden><span id="d-fname"></span><button class="btn dl" id="d-save"><span class="en">Download file</span><span class="es">Descargar archivo</span></button><p class="fwarn" id="d-fwarn" hidden></p></div>
         </div>
       </div>
     </div>
@@ -221,9 +226,12 @@ input[type=file]{font:15px Inter,sans-serif;max-width:100%}
 .lockmsg{display:none;font-weight:600;color:var(--warn)}
 .need-key.locked .lockmsg{display:block}
 .res{padding:14px;border-radius:12px;border:2px solid}
-.res.ok{border-color:var(--ok)}.res.bad{border-color:var(--warn)}
+.res.ok{border-color:var(--ok)}.res.bad,.res.warn{border-color:var(--warn)}
 #r-who{font-weight:700;margin-bottom:10px}
-.res.ok #r-who{color:var(--ok)}.res.bad #r-who{color:var(--warn)}
+.res.ok #r-who{color:var(--ok)}.res.bad #r-who,.res.warn #r-who{color:var(--warn)}
+#r-when{margin:0 0 6px}#r-age{color:var(--warn);font-weight:600}
+#f-list li .row{flex-wrap:wrap;justify-content:flex-end;flex-shrink:0}#f-list li .ghost{white-space:nowrap}
+@media (max-width:560px){#f-list li{flex-direction:column;align-items:stretch}#f-list li .row{justify-content:flex-start}}
 details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 @media(max-width:820px){.key{grid-template-columns:minmax(0,1fr)}#w-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:420px){#w-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -269,6 +277,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
           <p class="fpw" id="f-fp"></p>
           <p class="fpc" id="f-code"></p>
           <div class="row"><button class="btn" id="f-lock"><span class="en">Lock</span><span class="es">Bloquear</span></button><button class="ghost" id="f-show"><span class="en">Show my 24 words</span><span class="es">Ver mis 24 palabras</span></button></div>
+          <div id="f-reveal" hidden><label class="f" for="w-pw"><span class="en">Password again, to show the 24 words</span><span class="es">Contraseña otra vez, para ver las 24 palabras</span></label><div class="pw two"><input type="password" id="w-pw" autocomplete="current-password"><button class="btn" id="w-go" type="button"><span class="en">Show</span><span class="es">Ver</span></button></div></div>
           <p class="msg" id="f-msg"></p>
         </div>
       </div>
@@ -280,8 +289,10 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
       </div>
     </div>
     <div class="grid2">
-      <div class="card">
+      <div class="card need-key">
         <h3><span class="en">Contacts</span><span class="es">Contactos</span></h3>
+        <p class="lockmsg"><span class="en">Open your key above to add, verify or remove contacts.</span><span class="es">Abre tu llave arriba para añadir, verificar o quitar contactos.</span></p>
+        <p class="fwarn" id="f-warn" hidden></p>
         <ul id="f-list"></ul>
         <label class="f" for="a-in"><span class="en">Paste a relative's public key</span><span class="es">Pega la llave pública de un familiar</span></label>
         <textarea id="a-in" class="code" placeholder="-----BEGIN KINLATTICE PUBLIC KEY-----"></textarea>
@@ -306,7 +317,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
           <label class="f" for="r-file"><span class="en">Or open the .txt file</span><span class="es">O abre el archivo .txt</span></label><input type="file" id="r-file" accept=".txt,text/plain">
           <div class="row" style="margin-top:12px"><button class="btn" id="r-dec"><span class="en">Open and check signature</span><span class="es">Abrir y comprobar firma</span></button></div>
           <p class="msg" id="r-msg" aria-live="polite"></p></div>
-          <div><div id="r-res" class="res" hidden><p id="r-who"></p><textarea id="r-text" readonly></textarea><div class="file-ok" id="r-filebox" hidden><span id="r-fname"></span><button class="btn dl" id="r-save"><span class="en">Download file</span><span class="es">Descargar archivo</span></button></div></div></div>
+          <div><div id="r-res" class="res" hidden><p id="r-who"></p><p class="msg" id="r-when"></p><p id="r-age" hidden></p><button class="ghost" id="r-anyway" hidden><span class="en">Show the content anyway</span><span class="es">Mostrar el contenido igualmente</span></button><textarea id="r-text" readonly hidden></textarea><div class="file-ok" id="r-filebox" hidden><span id="r-fname"></span><button class="btn dl" id="r-save"><span class="en">Download file</span><span class="es">Descargar archivo</span></button><p class="fwarn" id="r-fwarn" hidden></p></div></div></div>
         </div>
       </div>
     </div>
@@ -449,7 +460,8 @@ input[type=range]{width:100%;accent-color:var(--ink);height:28px}
           <div class="layer k"><b>ML-KEM-1024 + X25519</b><span><span class="en">Hybrid: the post-quantum standard FIPS 203 at its highest level, plus the classic one. Both must be broken.</span><span class="es">Híbrido: el estándar post-cuántico FIPS 203 en su nivel máximo, junto al clásico. Hay que romper los dos.</span></span></div>
           <div class="layer k"><b>HKDF-SHA-512</b><span><span class="en">Mixes both secrets with the whole header.</span><span class="es">Mezcla ambos secretos con toda la cabecera.</span></span></div>
           <div class="layer x"><b>XChaCha20 + AES-256</b><span><span class="en">The same two layers as the vault.</span><span class="es">La misma doble capa de la caja fuerte.</span></span></div>
-          <div class="layer x"><b><span class="en">ML-DSA-87 signature</span><span class="es">Firma ML-DSA-87</span></b><span><span class="en">FIPS 204, highest level, bound to the recipient: nobody can sign on behalf of a relative.</span><span class="es">FIPS 204, nivel máximo, ligada al destinatario: nadie puede firmar en nombre de un familiar.</span></span></div>
+          <div class="layer x"><b><span class="en">ML-DSA-87 signature</span><span class="es">Firma ML-DSA-87</span></b><span><span class="en">FIPS 204, highest level, over the content and a signed date, bound to both people: nobody can sign as a relative or replay an old message unnoticed.</span><span class="es">FIPS 204, nivel máximo, sobre el contenido y una fecha firmada, ligada a las dos personas: nadie puede firmar como un familiar ni reenviar un mensaje viejo sin que se note.</span></span></div>
+          <div class="layer"><b><span class="en">Hidden recipient</span><span class="es">Destinatario oculto</span></b><span><span class="en">The message does not say who it is for: only the right key can open it.</span><span class="es">El mensaje no dice para quién es: solo la llave correcta lo abre.</span></span></div>
           <div class="layer"><b><span class="en">24 words</span><span class="es">24 palabras</span></b><span><span class="en">Your whole identity derives from them, like a crypto wallet. A 6-word fingerprint to check by phone.</span><span class="es">Tu identidad entera sale de ellas, como en una cartera de cripto. Huella de 6 palabras para comprobar por teléfono.</span></span></div>
         </div>
       </div>
@@ -485,11 +497,13 @@ input[type=range]{width:100%;accent-color:var(--ink);height:28px}
           <li><span class="en">If malware controls your computer or phone, it sees what you type. That is why keeping them updated matters.</span><span class="es">Si un virus controla tu ordenador o tu móvil, ve lo que tecleas. Por eso importa tenerlos al día.</span></li>
           <li><span class="en">If you lose a vault password or your 24 words, nobody can recover it. That is the point.</span><span class="es">Si pierdes la contraseña de una caja o tus 24 palabras, nadie puede recuperarlo. Esa es justo la gracia.</span></li>
           <li><span class="en">Your key is stored encrypted in this browser. If you clear its data, restore it with the 24 words.</span><span class="es">Tu llave se guarda cifrada en este navegador. Si borras sus datos, la recuperas con las 24 palabras.</span></li>
+          <li><span class="en">A fingerprint only protects you if you compare it by phone or in person. Until then a contact shows as “Not verified”.</span><span class="es">Una huella solo te protege si la comparáis por teléfono o en persona. Hasta entonces el contacto aparece «Sin verificar».</span></li>
         </ul>
       </div>
       <div class="card">
         <h3><span class="en">Tested, and licensed</span><span class="es">Probada, y con licencia</span></h3>
-        <p><span class="en">Built on the open-source noble libraries (post-quantum, curves, hashes, ciphers) and scure-bip39. Automated tests cover round trips of text and files, wrong passwords, tampered blocks, an altered ML-KEM capsule, messages for someone else and a forged sender.</span><span class="es">Construida con las librerías de código abierto noble (post-quantum, curves, hashes, ciphers) y scure-bip39. Las pruebas automáticas cubren ida y vuelta de textos y archivos, contraseña errónea, bloques manipulados, cápsula ML-KEM alterada, mensajes para otra persona y remitente falsificado.</span></p>
+        <p><span class="en">Built on the open-source noble libraries (post-quantum, curves, hashes, ciphers) and scure-bip39. Every release is checked three ways: unit tests (tampering, wrong passwords, forged senders, replays), fuzzing with thousands of corrupted inputs, and a cross-check against independent Python implementations of ML-KEM, ML-DSA, X25519, Argon2id, AES-GCM and XChaCha20. The offline file forbids any network connection.</span><span class="es">Construida con las librerías de código abierto noble (post-quantum, curves, hashes, ciphers) y scure-bip39. Cada versión se comprueba de tres formas: pruebas unitarias (manipulación, contraseñas erróneas, remitentes falsos, reenvíos), fuzzing con miles de entradas corruptas y contraste con implementaciones independientes en Python de ML-KEM, ML-DSA, X25519, Argon2id, AES-GCM y XChaCha20. El archivo sin conexión prohíbe cualquier conexión de red.</span></p>
+        <p class="msg" id="st-status"></p>
         <p class="msg"><span class="en">Public beta under the PolyForm Strict License 1.0.0: free for personal and non-commercial use; selling or modifying it is not allowed. A personal tool, not a certified product.</span><span class="es">Beta pública con licencia PolyForm Strict 1.0.0: gratis para uso personal y sin ánimo de lucro; no se permite venderla ni modificarla. Es una herramienta personal, no un producto certificado.</span></p>
       </div>
     </div>

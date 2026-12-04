@@ -11,8 +11,10 @@
     "url": "https://github.com/ismaelrodgar/kinlattice.git"
   },
   "scripts": {
-    "test": "node test.mjs",
-    "build": "node build.mjs"
+    "test": "node tests/core.test.mjs && node tests/fuzz.mjs",
+    "crossvalidate": "node tests/interop.mjs make build/js-vectors.json && python3 tests/crossvalidate.py build/js-vectors.json build/py-vectors.json && node tests/interop.mjs check build/py-vectors.json",
+    "build": "node build.mjs",
+    "gen:passwords": "node scripts/gen-common-passwords.mjs"
   },
   "engines": {
     "node": ">=20"
@@ -25,6 +27,9 @@
     "@scure/bip39": "2.4.0"
   },
   "devDependencies": {
+    "@fontsource/inter": "5.3.0",
+    "@fontsource/space-grotesk": "5.3.0",
+    "@zxcvbn-ts/language-common": "3.0.4",
     "esbuild": "0.28.2"
   },
   "keywords": [
