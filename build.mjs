@@ -1,5 +1,6 @@
 // Builds the single-file app.
 //   dist/index.html      offline file for GitHub: strict Content-Security-Policy (no network at all), fonts embedded
+//   docs/index.html      identical copy served by GitHub Pages (https://ismaelrodgar.github.io/kinlattice/)
 //   build/artifact.html  same page without the CSP meta tag, for hosts that add their own policy
 import { build } from 'esbuild';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -25,6 +26,8 @@ const csp = [
   "connect-src 'none'", "media-src 'none'", "object-src 'none'", "frame-src 'none'", "worker-src 'none'", "manifest-src 'none'", "base-uri 'none'", "form-action 'none'",
 ].join('; ');
 mkdirSync('dist', { recursive: true }); mkdirSync('build', { recursive: true });
-writeFileSync('dist/index.html', html.replace('<!--CSP-->', `<meta http-equiv="Content-Security-Policy" content="${csp}">`));
+const offline = html.replace('<!--CSP-->', `<meta http-equiv="Content-Security-Policy" content="${csp}">`);
+writeFileSync('dist/index.html', offline);
+mkdirSync('docs', { recursive: true }); writeFileSync('docs/index.html', offline); writeFileSync('docs/.nojekyll', ''); // GitHub Pages copy
 writeFileSync('build/artifact.html', html.replace('<!--CSP-->\n', ''));
 console.log('dist/index.html', (html.length / 1024).toFixed(0), 'KB; script', (js.length / 1024).toFixed(0), 'KB; CSP with', hashes.length, 'script hashes');

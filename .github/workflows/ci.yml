@@ -33,8 +33,8 @@ jobs:
           FUZZ_RAND: ${{ github.event_name == 'schedule' && '20000' || '' }}
       - name: Build
         run: npm run build
-      - name: dist/index.html must match the source
-        run: git diff --exit-code -- dist/index.html
+      - name: dist/index.html and the GitHub Pages copy must match the source
+        run: git diff --exit-code -- dist/index.html docs/index.html
       - name: Offline file forbids network access
         run: grep -q "connect-src 'none'" dist/index.html
 
