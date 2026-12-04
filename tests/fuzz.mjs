@@ -25,6 +25,7 @@ const note = (e) => { assert.match(e.message, KNOWN, 'unexpected error: ' + e.st
 const expectRefused = (fn) => { try { fn(); return false; } catch (e) { note(e); return true; } };
 const expectRefusedAsync = async (fn) => { try { await fn(); return false; } catch (e) { note(e); return true; } };
 const t0 = Date.now();
+console.log(`Fuzzing with seed ${seed} (set FUZZ_SEED=${seed} to repeat this run)`);
 
 // 1. Vault blocks
 const fast = { m: 8192, t: 1, p: 1 };

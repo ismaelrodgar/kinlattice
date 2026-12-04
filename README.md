@@ -1,5 +1,7 @@
 # Kinlattice
 
+[![CI](https://github.com/ismaelrodgar/kinlattice/actions/workflows/ci.yml/badge.svg)](https://github.com/ismaelrodgar/kinlattice/actions/workflows/ci.yml)
+
 **A post-quantum shield for your family. Public beta.**
 
 Kinlattice is a single web page that runs entirely in your browser. It helps a family check how exposed it is today, lock away secrets with post-quantum-grade encryption, and send each other signed messages that a scammer with a cloned voice cannot fake. Nothing is sent to any server.
@@ -67,4 +69,4 @@ Commercial editions (Family and Business) and commercial licenses are available 
 
 ## Security
 
-Please report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
+Every Monday the full test suite, fuzzing and cross-check run again automatically (see [SECURITY.md](SECURITY.md)). Please report vulnerabilities privately as described there.

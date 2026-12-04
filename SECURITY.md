@@ -9,6 +9,10 @@ Kinlattice is a public beta and has not had an independent security audit yet.
 - Inputs are bounded: Argon2 cost parameters, name lengths, payload lengths and padding are checked before use.
 - Keys are wiped from memory on lock, and the app locks itself after 5 minutes without activity.
 
+## Weekly automated checks
+
+Every Monday, GitHub Actions runs the whole verification suite again, even if nothing changed: unit tests, fuzzing with a new random seed and more than 60,000 corrupted inputs, the two-way cross-check against the independent Python implementations, and an audit of the dependencies. The same checks run on every change. Results are public in the [Actions](https://github.com/ismaelrodgar/kinlattice/actions) tab, and Dependabot reports vulnerable dependencies. These automated checks are not a substitute for an independent security audit.
+
 ## Known limits
 
 - JavaScript cannot guarantee that every copy of a secret is erased from memory, and it cannot defend against a compromised browser, extension or operating system.
