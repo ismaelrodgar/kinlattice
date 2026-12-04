@@ -1,0 +1,39 @@
+{
+  "name": "kinlattice",
+  "version": "0.9.0-beta",
+  "description": "Post-quantum family shield: encrypted vault, family keys (ML-KEM-1024 + X25519, ML-DSA-87), password generator and anti-scam protocol. Runs entirely in the browser.",
+  "type": "module",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "ismaelrodgar",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ismaelrodgar/kinlattice.git"
+  },
+  "scripts": {
+    "test": "node test.mjs",
+    "build": "node build.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@noble/ciphers": "2.4.0",
+    "@noble/curves": "2.4.0",
+    "@noble/hashes": "2.4.0",
+    "@noble/post-quantum": "0.7.1",
+    "@scure/bip39": "2.4.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  },
+  "keywords": [
+    "post-quantum",
+    "ml-kem",
+    "ml-dsa",
+    "argon2id",
+    "family",
+    "anti-scam",
+    "security"
+  ]
+}
