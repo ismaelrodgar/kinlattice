@@ -4,7 +4,7 @@ import { T, CHECKS, LEVELS } from './i18n.js';
 const $ = (id) => document.getElementById(id);
 const te = new TextEncoder();
 const KEY = 'kinlattice.v1';
-const SELFTEST_FP = '7121d72e4eb778d761ea5fec461b1856'; // fingerprint of the identity derived from 32 bytes of 0x07
+const SELFTEST_FP = 'a8eae612af8e7a33ecf6216bd1d68e23'; // fingerprint of the identity derived from 32 bytes of 0x07
 const AUTOLOCK_MS = 5 * 60 * 1000;
 let store = {};
 try { store = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { store = {}; }
@@ -329,11 +329,15 @@ $('s-enc').addEventListener('click', async () => {
   if (f) { if (f.size > 25e6) { msg.textContent = t('maxSize'); return; } payload = C.packPayload({ kind: 'file', name: f.name, mime: f.type, data: await readFile(f) }); }
   else if ($('s-text').value) payload = C.packPayload({ data: te.encode($('s-text').value) });
   else { msg.textContent = t('writeMsg'); return; }
+  // Two post-quantum signatures take a moment on slow phones: say so and let the page repaint first.
+  $('s-enc').disabled = true; msg.textContent = t('signing');
+  await new Promise((r) => setTimeout(r, 40));
   try {
+    if (!me) throw new Error('LOCKED');
     $('s-out').value = C.armor(C.familyEncrypt(me, to, payload)); $('s-outbox').hidden = false;
     msg.textContent = t('sent', to.name) + (to !== me && !to.v ? ' ' + t('sendUnverified', to.name) : '');
-  } catch (e) { msg.textContent = t('err') + e.message; }
-  C.wipe(payload);
+  } catch (e) { msg.textContent = e.message === 'LOCKED' ? t('openFirst') : t('err') + e.message; }
+  C.wipe(payload); $('s-enc').disabled = false;
 });
 $('s-copy').addEventListener('click', (e) => copy(e.currentTarget, $('s-out').value));
 $('s-dl').addEventListener('click', () => download(t('msgFile'), $('s-out').value, $('s-msg')));

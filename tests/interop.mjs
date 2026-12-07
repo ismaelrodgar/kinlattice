@@ -16,8 +16,8 @@ if (mode === 'make') {
   const sentAt = Date.UTC(2026, 11, 4, 8, 30);
   const out = {
     seedA: hex(seedA), seedB: hex(seedB),
-    A: { xpk: hex(A.xpk), kpk: hex(A.kpk), dpk: hex(A.dpk), fp: hex(A.fp) },
-    B: { xpk: hex(B.xpk), kpk: hex(B.kpk), dpk: hex(B.dpk), fp: hex(B.fp) },
+    A: { xpk: hex(A.xpk), kpk: hex(A.kpk), dpk: hex(A.dpk), spk: hex(A.spk), fp: hex(A.fp) },
+    B: { xpk: hex(B.xpk), kpk: hex(B.kpk), dpk: hex(B.dpk), spk: hex(B.spk), fp: hex(B.fp) },
     vault: { password: 'Pájaro-niño-cañón-7', params: fast, block: hex(await C.vaultEncrypt('Pájaro-niño-cañón-7', payload, null, fast)) },
     message: { block: hex(C.familyEncrypt(A, Bp, payload, sentAt)), sentAt },
     payload: hex(payload),
@@ -34,5 +34,5 @@ if (mode === 'make') {
   const r = C.familyDecrypt(B, unhex(v.message.block), [Ap]);
   assert.equal(r.verified, true); assert.equal(r.sentAt, v.message.sentAt);
   assert.deepEqual(r.payload, unhex(v.payload));
-  console.log('ok - JavaScript opens the family message made by Python (kyber-py, dilithium-py) and verifies its ML-DSA-87 signature');
+  console.log('ok - JavaScript opens the family message made by Python (kyber-py, dilithium-py, slh-dsa) and verifies both signatures');
 } else { console.error('usage: interop.mjs make|check <file>'); process.exit(2); }

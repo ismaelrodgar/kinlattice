@@ -14,7 +14,8 @@
     "test": "node tests/core.test.mjs && node tests/fuzz.mjs",
     "crossvalidate": "node tests/interop.mjs make build/js-vectors.json && python3 tests/crossvalidate.py build/js-vectors.json build/py-vectors.json && node tests/interop.mjs check build/py-vectors.json",
     "build": "node build.mjs",
-    "gen:passwords": "node scripts/gen-common-passwords.mjs"
+    "gen:passwords": "node scripts/gen-common-passwords.mjs",
+    "gen:selftest": "node scripts/gen-selftest-kat.mjs"
   },
   "engines": {
     "node": ">=20"

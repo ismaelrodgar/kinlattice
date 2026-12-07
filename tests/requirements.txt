@@ -4,3 +4,4 @@ cryptography==50.0.1
 pycryptodome==4.7.0
 kyber-py==1.2.0
 dilithium-py==1.5.1
+slh-dsa==0.2.5

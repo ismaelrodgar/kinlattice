@@ -58,7 +58,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     </div>
     <div class="side">
       <div class="lang" role="group" aria-label="Language / Idioma"><button data-setl="en" lang="en">EN</button><button data-setl="es" lang="es">ES</button></div>
-      <p class="spec"><span class="en">Protocol</span><span class="es">Protocolo</span> <b>Kinlattice-1</b> · beta<br>ML-KEM-1024 · ML-DSA-87 · AES-256 · Argon2id</p>
+      <p class="spec"><span class="en">Protocol</span><span class="es">Protocolo</span> <b>Kinlattice-1</b> · beta<br>ML-KEM-1024 · ML-DSA-87 · SLH-DSA · AES-256 · Argon2id</p>
     </div>
   </div>
   <nav class="wrap" role="tablist" data-al-en="Sections" data-al-es="Secciones">
@@ -245,7 +245,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
       <div class="field">
         <div id="f-none">
           <h3><span class="en">Create your key</span><span class="es">Crea tu llave</span></h3>
-          <p><span class="en">24 recovery words are generated, and from them your ML-KEM-1024, X25519 and ML-DSA-87 keys. They are stored in this browser, encrypted with your password.</span><span class="es">Se generan 24 palabras de recuperación y, a partir de ellas, tus llaves ML-KEM-1024, X25519 y ML-DSA-87. Se guardan cifradas en este navegador con tu contraseña.</span></p>
+          <p><span class="en">24 recovery words are generated, and from them your ML-KEM-1024, X25519, ML-DSA-87 and SLH-DSA keys. They are stored in this browser, encrypted with your password.</span><span class="es">Se generan 24 palabras de recuperación y, a partir de ellas, tus llaves ML-KEM-1024, X25519 y ML-DSA-87. Se guardan cifradas en este navegador con tu contraseña.</span></p>
           <label class="f" for="n-name"><span class="en">Your name</span><span class="es">Tu nombre</span></label><input type="text" id="n-name" autocomplete="off" maxlength="40">
           <label class="f" for="n-pw"><span class="en">Password to open your key</span><span class="es">Contraseña para abrir tu llave</span></label>
           <div class="pw"><input type="password" id="n-pw" autocomplete="new-password"><button class="ghost" id="n-eye" type="button"><span class="en">Show</span><span class="es">Ver</span></button><button class="ghost" id="n-gen" type="button"><span class="en">Generate phrase</span><span class="es">Generar frase</span></button></div>
@@ -461,7 +461,7 @@ input[type=range]{width:100%;accent-color:var(--ink);height:28px}
           <div class="layer k"><b>ML-KEM-1024 + X25519</b><span><span class="en">Hybrid: the post-quantum standard FIPS 203 at its highest level, plus the classic one. Both must be broken.</span><span class="es">Híbrido: el estándar post-cuántico FIPS 203 en su nivel máximo, junto al clásico. Hay que romper los dos.</span></span></div>
           <div class="layer k"><b>HKDF-SHA-512</b><span><span class="en">Mixes both secrets with the whole header.</span><span class="es">Mezcla ambos secretos con toda la cabecera.</span></span></div>
           <div class="layer x"><b>XChaCha20 + AES-256</b><span><span class="en">The same two layers as the vault.</span><span class="es">La misma doble capa de la caja fuerte.</span></span></div>
-          <div class="layer x"><b><span class="en">ML-DSA-87 signature</span><span class="es">Firma ML-DSA-87</span></b><span><span class="en">FIPS 204, highest level, over the content and a signed date, bound to both people: nobody can sign as a relative or replay an old message unnoticed.</span><span class="es">FIPS 204, nivel máximo, sobre el contenido y una fecha firmada, ligada a las dos personas: nadie puede firmar como un familiar ni reenviar un mensaje viejo sin que se note.</span></span></div>
+          <div class="layer x"><b><span class="en">Two signatures: ML-DSA-87 + SLH-DSA</span><span class="es">Dos firmas: ML-DSA-87 + SLH-DSA</span></b><span><span class="en">FIPS 204 (lattices, level 5) and FIPS 205 (hash functions only, level 3), over the content and a signed date, bound to both people. A message only counts as signed if both are valid: forging one would mean breaking two unrelated kinds of mathematics.</span><span class="es">FIPS 204 (retículos, nivel 5) y FIPS 205 (solo funciones hash, nivel 3), sobre el contenido y una fecha firmada, ligadas a las dos personas. Un mensaje solo vale si las dos son correctas: falsificarlo exigiría romper dos tipos de matemáticas sin relación.</span></span></div>
           <div class="layer"><b><span class="en">Hidden recipient</span><span class="es">Destinatario oculto</span></b><span><span class="en">The message does not say who it is for: only the right key can open it.</span><span class="es">El mensaje no dice para quién es: solo la llave correcta lo abre.</span></span></div>
           <div class="layer"><b><span class="en">24 words</span><span class="es">24 palabras</span></b><span><span class="en">Your whole identity derives from them, like a crypto wallet. A 6-word fingerprint to check by phone.</span><span class="es">Tu identidad entera sale de ellas, como en una cartera de cripto. Huella de 6 palabras para comprobar por teléfono.</span></span></div>
         </div>
@@ -474,7 +474,7 @@ input[type=range]{width:100%;accent-color:var(--ink);height:28px}
       <tbody>
         <tr><td>Key exchange</td><td>X25519 + ML-KEM-768 (level 3) if the site supports it; otherwise classic only</td><td>X25519 + ML-KEM-1024 (level 5)</td></tr>
         <tr><td>Encryption</td><td>AES-128 or AES-256, one layer</td><td>XChaCha20 + AES-256, two layers</td></tr>
-        <tr><td>Signature</td><td>RSA or ECDSA in almost every web certificate, vulnerable to a future quantum computer</td><td>ML-DSA-87 (level 5)</td></tr>
+        <tr><td>Signature</td><td>RSA or ECDSA in almost every web certificate, vulnerable to a future quantum computer</td><td>ML-DSA-87 + SLH-DSA (two independent assumptions)</td></tr>
         <tr><td>Your secrets</td><td>Kept on the company’s server</td><td>Never leave your device</td></tr>
       </tbody>
     </table>
@@ -485,7 +485,7 @@ input[type=range]{width:100%;accent-color:var(--ink);height:28px}
       <tbody>
         <tr><td>Intercambio de claves</td><td>X25519 + ML-KEM-768 (nivel 3) si la web ya lo admite; si no, solo clásico</td><td>X25519 + ML-KEM-1024 (nivel 5)</td></tr>
         <tr><td>Cifrado</td><td>AES-128 o AES-256, una capa</td><td>XChaCha20 + AES-256, dos capas</td></tr>
-        <tr><td>Firma</td><td>RSA o ECDSA en casi todos los certificados web, vulnerables a un futuro ordenador cuántico</td><td>ML-DSA-87 (nivel 5)</td></tr>
+        <tr><td>Firma</td><td>RSA o ECDSA en casi todos los certificados web, vulnerables a un futuro ordenador cuántico</td><td>ML-DSA-87 + SLH-DSA (dos supuestos independientes)</td></tr>
         <tr><td>Tus secretos</td><td>Los guarda el servidor de la empresa</td><td>Nunca salen de tu dispositivo</td></tr>
       </tbody>
     </table>
@@ -503,7 +503,7 @@ input[type=range]{width:100%;accent-color:var(--ink);height:28px}
       </div>
       <div class="card">
         <h3><span class="en">Tested, and licensed</span><span class="es">Probada, y con licencia</span></h3>
-        <p><span class="en">Built on the open-source noble libraries (post-quantum, curves, hashes, ciphers) and scure-bip39. Every release is checked three ways: unit tests (tampering, wrong passwords, forged senders, replays), fuzzing with thousands of corrupted inputs, and a cross-check against independent Python implementations of ML-KEM, ML-DSA, X25519, Argon2id, AES-GCM and XChaCha20. The offline file forbids any network connection.</span><span class="es">Construida con las librerías de código abierto noble (post-quantum, curves, hashes, ciphers) y scure-bip39. Cada versión se comprueba de tres formas: pruebas unitarias (manipulación, contraseñas erróneas, remitentes falsos, reenvíos), fuzzing con miles de entradas corruptas y contraste con implementaciones independientes en Python de ML-KEM, ML-DSA, X25519, Argon2id, AES-GCM y XChaCha20. El archivo sin conexión prohíbe cualquier conexión de red.</span></p>
+        <p><span class="en">Built on the open-source noble libraries (post-quantum, curves, hashes, ciphers) and scure-bip39. Every release is checked three ways: unit tests (tampering, wrong passwords, forged senders, replays), fuzzing with thousands of corrupted inputs, and a cross-check against independent Python implementations of ML-KEM, ML-DSA, SLH-DSA, X25519, Argon2id, AES-GCM and XChaCha20. The offline file forbids any network connection.</span><span class="es">Construida con las librerías de código abierto noble (post-quantum, curves, hashes, ciphers) y scure-bip39. Cada versión se comprueba de tres formas: pruebas unitarias (manipulación, contraseñas erróneas, remitentes falsos, reenvíos), fuzzing con miles de entradas corruptas y contraste con implementaciones independientes en Python de ML-KEM, ML-DSA, SLH-DSA, X25519, Argon2id, AES-GCM y XChaCha20. El archivo sin conexión prohíbe cualquier conexión de red.</span></p>
         <p class="msg" id="st-status"></p>
         <p class="msg"><span class="en">Public beta under the PolyForm Strict License 1.0.0: free for personal and non-commercial use; selling or modifying it is not allowed. A personal tool, not a certified product.</span><span class="es">Beta pública con licencia PolyForm Strict 1.0.0: gratis para uso personal y sin ánimo de lucro; no se permite venderla ni modificarla. Es una herramienta personal, no un producto certificado.</span></p>
       </div>

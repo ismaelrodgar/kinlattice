@@ -8,6 +8,7 @@
 // See PROTOCOL.md for the byte layout.
 import { ml_kem1024 } from '@noble/post-quantum/ml-kem.js';
 import { ml_dsa87 } from '@noble/post-quantum/ml-dsa.js';
+import { slh_dsa_sha2_192f as slh } from '@noble/post-quantum/slh-dsa.js';
 import { x25519 } from '@noble/curves/ed25519.js';
 import { argon2idAsync } from '@noble/hashes/argon2.js';
 import { hkdf } from '@noble/hashes/hkdf.js';
@@ -20,6 +21,7 @@ import { entropyToMnemonic, mnemonicToEntropy, validateMnemonic } from '@scure/b
 import { wordlist as EN } from '@scure/bip39/wordlists/english.js';
 import { wordlist as ES } from '@scure/bip39/wordlists/spanish.js';
 import { COMMON, WEAK_WORDS } from './data/common-passwords.js';
+import { SELFTEST_MSG, SELFTEST_AT } from './data/selftest-kat.js';
 
 export const WORDS = { en: EN, es: ES };
 const MAGIC = [0x4b, 0x4c, 0x54, 0x31]; // "KLT1"
@@ -32,6 +34,8 @@ const L = (s) => u8('KINLATTICE-1/' + s); // domain separation labels
 export const ARGON = { m: 65536, t: 3, p: 1 }; // 64 MiB, 3 passes (RFC 9106 second recommended option, single lane)
 const LIMITS = { mMin: 8192, mMax: 262144, tMax: 8, pMax: 4 }; // what a reader accepts: 8–256 MiB
 const SIG_LEN = 3309 + 1318; // ML-DSA-87 signature: 4627 bytes
+const SLH_LEN = 35664; // SLH-DSA-SHA2-192f signature (FIPS 205, hash-based, security category 3)
+const SLH_PK = 48;
 const MAX_NAME = 120; // bytes
 const wl = (lang) => WORDS[lang] || EN;
 
@@ -173,14 +177,14 @@ export function wordsToSeed(words) {
 export function identityFromSeed(seed, name) {
   if (!seed || seed.length !== 32) fail('BAD_WORDS');
   const d = (info, n) => hkdf(sha512, seed, u8('KINLATTICE-1'), u8(info), n);
-  const xsk = d('x25519', 32), kseed = d('ml-kem-1024', 64), dseed = d('ml-dsa-87', 32), mk = d('contacts-mac', 32);
-  const kem = ml_kem1024.keygen(kseed), dsa = ml_dsa87.keygen(dseed);
-  wipe(kseed, dseed);
-  const id = { name: String(name), xsk, xpk: x25519.getPublicKey(xsk), ksk: kem.secretKey, kpk: kem.publicKey, dsk: dsa.secretKey, dpk: dsa.publicKey, mk };
+  const xsk = d('x25519', 32), kseed = d('ml-kem-1024', 64), dseed = d('ml-dsa-87', 32), sseed = d('slh-dsa-sha2-192f', 72), mk = d('contacts-mac', 32);
+  const kem = ml_kem1024.keygen(kseed), dsa = ml_dsa87.keygen(dseed), hs = slh.keygen(sseed);
+  wipe(kseed, dseed, sseed);
+  const id = { name: String(name), xsk, xpk: x25519.getPublicKey(xsk), ksk: kem.secretKey, kpk: kem.publicKey, dsk: dsa.secretKey, dpk: dsa.publicKey, ssk: hs.secretKey, spk: hs.publicKey, mk };
   id.fp = fingerprint(id); return id;
 }
-export function lockIdentity(id) { if (id) wipe(id.xsk, id.ksk, id.dsk, id.mk); }
-export function fingerprint(k) { return sha256(concat(L('fingerprint'), k.xpk, k.kpk, k.dpk)).slice(0, 16); }
+export function lockIdentity(id) { if (id) wipe(id.xsk, id.ksk, id.dsk, id.ssk, id.mk); }
+export function fingerprint(k) { return sha256(concat(L('fingerprint'), k.xpk, k.kpk, k.dpk, k.spk)).slice(0, 16); }
 export function fpWords(fp, lang = 'en') {
   const list = wl(lang);
   let bits = ''; for (const b of fp) bits += b.toString(2).padStart(8, '0');
@@ -192,10 +196,10 @@ export const fpCode = (fp) => fpHex(fp).slice(0, 16).toUpperCase().match(/.{4}/g
 // The contact list is stored in the browser; this MAC (keyed by the identity) detects outside tampering.
 export function contactsMac(id, contacts) { return fpHex(hmac(sha256, id.mk, u8(JSON.stringify(contacts)))); }
 
-// Public key: magic(4) type(1) nameLen(1) name x25519(32) ml-kem-1024(1568) ml-dsa-87(2592)
+// Public key: magic(4) type(1) nameLen(1) name x25519(32) ml-kem-1024(1568) ml-dsa-87(2592) slh-dsa-sha2-192f(48)
 export function publicCode(id) {
   const n = fitUtf8(id.name, MAX_NAME);
-  return concat(MAGIC, [T_PUB], [n.length], n, id.xpk, id.kpk, id.dpk);
+  return concat(MAGIC, [T_PUB], [n.length], n, id.xpk, id.kpk, id.dpk, id.spk);
 }
 // FIPS 203 encapsulation-key check: every 12-bit coefficient must be below q = 3329.
 function mlkemKeyOk(pk) {
@@ -208,20 +212,22 @@ function mlkemKeyOk(pk) {
 export function parsePublic(bytes) {
   if (!isKind(bytes, T_PUB)) fail('FORMAT');
   const nl = bytes[5]; let o = 6;
-  if (nl > MAX_NAME || bytes.length !== o + nl + 32 + 1568 + 2592) fail('FORMAT');
+  if (nl > MAX_NAME || bytes.length !== o + nl + 32 + 1568 + 2592 + SLH_PK) fail('FORMAT');
   let name; try { name = td.decode(bytes.subarray(o, o + nl)); } catch { fail('FORMAT'); }
   o += nl;
-  const k = { name, xpk: bytes.slice(o, o + 32), kpk: bytes.slice(o + 32, o + 1600), dpk: bytes.slice(o + 1600) };
+  const k = { name, xpk: bytes.slice(o, o + 32), kpk: bytes.slice(o + 32, o + 1600), dpk: bytes.slice(o + 1600, o + 4192), spk: bytes.slice(o + 4192) };
   if (!mlkemKeyOk(k.kpk) || allZero(k.xpk)) fail('FORMAT');
   try { x25519.getSharedSecret(x25519.utils.randomSecretKey(), k.xpk); } catch { fail('FORMAT'); } // rejects small-order points
   k.fp = fingerprint(k); return k;
 }
 
-// ---------- Family message: post-quantum hybrid + signature ----------
+// ---------- Family message: post-quantum hybrid encryption + two independent signatures ----------
 // Header (1641 bytes): magic(4) type(1) ephemeralX25519(32) mlkemCiphertext(1568) nonceX(24) nonceG(12)
-// Encrypted body: senderFp(16) sentAtMs(8) sigLen(2) signature(4627) payload
+// Encrypted body: senderFp(16) sentAtMs(8) sigLen(2) mlDsa87Sig(4627) slhDsaSig(35664) payload
+// A message counts as signed only if BOTH signatures verify: forging one needs a break of module lattices
+// (ML-DSA) AND of SHA-2 (SLH-DSA), two unrelated mathematical assumptions.
 const H_MSG = 4 + 1 + 32 + 1568 + 24 + 12;
-const BODY_MIN = 16 + 8 + 2 + SIG_LEN + 256;
+const BODY_MIN = 16 + 8 + 2 + SIG_LEN + SLH_LEN + 256;
 function hybridKeys(ssK, ssX, header, recipientFp) {
   const keys = hkdf(sha512, concat(ssK, ssX), L('hybrid'), concat(header, recipientFp), 64);
   wipe(ssK, ssX); return keys;
@@ -235,8 +241,10 @@ export function familyEncrypt(sender, recipient, payload, now = Date.now()) {
   const { cipherText, sharedSecret } = ml_kem1024.encapsulate(recipient.kpk);
   const header = concat(MAGIC, [T_MSG], epk, cipherText, randomBytes(24), randomBytes(12));
   const ts = u64(now);
-  const sig = ml_dsa87.sign(sigMsg(recipient.fp, sender.fp, ts, payload), sender.dsk);
-  const inner = concat(sender.fp, ts, u16(sig.length), sig, payload);
+  const m = sigMsg(recipient.fp, sender.fp, ts, payload);
+  const sig = ml_dsa87.sign(m, sender.dsk), sig2 = slh.sign(m, sender.ssk);
+  if (sig.length !== SIG_LEN || sig2.length !== SLH_LEN) fail('FORMAT');
+  const inner = concat(sender.fp, ts, u16(sig.length), sig, sig2, payload);
   const keys = hybridKeys(sharedSecret, ssX, header, recipient.fp);
   try { return concat(header, seal(keys, header, inner)); } finally { wipe(keys, inner); }
 }
@@ -253,24 +261,36 @@ export function familyDecrypt(me, bytes, contacts) {
   try { inner = open(keys, header, bytes.subarray(H_MSG)); } catch { fail('CANNOT_OPEN'); } finally { wipe(keys); }
   if (inner.length < BODY_MIN || r16(inner, 24) !== SIG_LEN) fail('FORMAT');
   const sfp = inner.slice(0, 16), ts = inner.slice(16, 24);
-  const sig = inner.slice(26, 26 + SIG_LEN), payload = inner.slice(26 + SIG_LEN);
+  const sig = inner.slice(26, 26 + SIG_LEN), sig2 = inner.slice(26 + SIG_LEN, 26 + SIG_LEN + SLH_LEN), payload = inner.slice(26 + SIG_LEN + SLH_LEN);
   const sender = [...contacts, me].find((c) => eq(c.fp, sfp)) || null;
   let verified = false;
-  if (sender) { try { verified = ml_dsa87.verify(sig, sigMsg(me.fp, sfp, ts, payload), sender.dpk); } catch { verified = false; } }
+  if (sender) {
+    const m = sigMsg(me.fp, sfp, ts, payload);
+    try { verified = ml_dsa87.verify(sig, m, sender.dpk) === true && slh.verify(sig2, m, sender.spk) === true; } catch { verified = false; }
+  }
   return { payload, sender: verified ? sender : null, claimedSender: sender, senderFp: sfp, verified, sentAt: r64(ts, 0) };
 }
 
 // ---------- Self-test (known answers computed from fixed inputs) ----------
+// Checks key derivation (the fingerprint covers all four public keys), the vault, a stored family message
+// (hybrid decryption and both signatures) and fresh round trips of ML-KEM, X25519 and ML-DSA.
+// SLH-DSA signing is not repeated here to keep start-up light on phones; its verification is checked.
 export async function selfTest(expected) {
   const id = identityFromSeed(new Uint8Array(32).fill(7), 'selftest');
-  const okFp = fpHex(id.fp) === expected.fp;
-  const pay = packPayload({ data: u8('kinlattice self-test') });
-  const box = await vaultEncrypt('self-test', pay, null, { m: 8192, t: 1, p: 1 });
-  const back = unpackPayload(await vaultDecrypt('self-test', box));
-  const msg = familyEncrypt(id, parsePublic(publicCode(id)), pay);
-  const r = familyDecrypt(id, msg, []);
-  lockIdentity(id);
-  return okFp && td.decode(back.data) === 'kinlattice self-test' && r.verified && eq(r.payload, pay);
+  try {
+    const okFp = fpHex(id.fp) === expected.fp;
+    const box = await vaultEncrypt('self-test', packPayload({ data: u8('kinlattice self-test') }), null, { m: 8192, t: 1, p: 1 });
+    const back = unpackPayload(await vaultDecrypt('self-test', box));
+    const r = familyDecrypt(id, unb64(SELFTEST_MSG), []);
+    const kat = r.verified && r.sentAt === SELFTEST_AT && td.decode(unpackPayload(r.payload).data) === 'kinlattice self-test';
+    const { cipherText, sharedSecret } = ml_kem1024.encapsulate(id.kpk);
+    const kem = eq(ml_kem1024.decapsulate(cipherText, id.ksk), sharedSecret);
+    const e = x25519.utils.randomSecretKey();
+    const dh = eq(x25519.getSharedSecret(e, id.xpk), x25519.getSharedSecret(id.xsk, x25519.getPublicKey(e)));
+    const m = u8('kinlattice self-test signature');
+    const dsa = ml_dsa87.verify(ml_dsa87.sign(m, id.dsk), m, id.dpk) && !ml_dsa87.verify(ml_dsa87.sign(m, id.dsk), u8('other'), id.dpk);
+    return okFp && td.decode(back.data) === 'kinlattice self-test' && kat && kem && dh && dsa;
+  } catch { return false; } finally { lockIdentity(id); }
 }
 
 // ---------- Passwords ----------

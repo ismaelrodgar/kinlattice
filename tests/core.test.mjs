@@ -71,7 +71,7 @@ assert.deepEqual(C.wordsToSeed(C.seedToWords(seedA, 'es')), seedA); pass('24 Spa
 assert.throws(() => C.wordsToSeed(wordsA.split(' ').reverse().join(' ')), /BAD_WORDS/); pass('words in the wrong order refused');
 const A = C.identityFromSeed(seedA, 'Ismael');
 const A2 = C.identityFromSeed(C.wordsToSeed(wordsA), 'Ismael');
-assert.deepEqual(A.kpk, A2.kpk); assert.deepEqual(A.dpk, A2.dpk); assert.deepEqual(A.xpk, A2.xpk); pass('identity is deterministic');
+assert.deepEqual(A.kpk, A2.kpk); assert.deepEqual(A.dpk, A2.dpk); assert.deepEqual(A.xpk, A2.xpk); assert.deepEqual(A.spk, A2.spk); pass('identity (X25519, ML-KEM, ML-DSA and SLH-DSA keys) is deterministic');
 const B = C.identityFromSeed(C.newSeed(), 'Mamá');
 const E = C.identityFromSeed(C.newSeed(), 'Scammer');
 const pubB = C.publicCode(B);
@@ -110,6 +110,11 @@ assert.throws(() => C.familyDecrypt(B, msg.slice(0, msg.length - 1), [Ap]), /CAN
 { const bad = msg.slice(); bad.fill(0, 5, 37); assert.throws(() => C.familyDecrypt(B, bad, [Ap]), /CANNOT_OPEN/); pass('zero ephemeral key refused'); }
 r = C.familyDecrypt(B, C.familyEncrypt({ ...E, fp: A.fp }, Bp, msgPay), [Ap]);
 assert.equal(r.verified, false); assert.equal(r.sender, null); pass('forged sender (scammer using a relative’s fingerprint) detected');
+r = C.familyDecrypt(B, C.familyEncrypt({ ...A, ssk: E.ssk }, Bp, msgPay), [Ap]);
+assert.equal(r.verified, false); pass('valid ML-DSA signature but forged SLH-DSA signature: rejected');
+r = C.familyDecrypt(B, C.familyEncrypt({ ...A, dsk: E.dsk }, Bp, msgPay), [Ap]);
+assert.equal(r.verified, false); pass('valid SLH-DSA signature but forged ML-DSA signature: rejected');
+{ const fakeKey = C.parsePublic(C.publicCode({ ...A, spk: E.spk })); assert.notEqual(C.fpHex(fakeKey.fp), C.fpHex(Ap.fp)); pass('swapping one public key changes the fingerprint'); }
 r = C.familyDecrypt(B, C.familyEncrypt(A, Bp, msgPay, Date.UTC(2020, 0, 1)), [Ap]);
 assert.equal(r.verified, true); assert.equal(r.sentAt, Date.UTC(2020, 0, 1)); pass('old signed date is reported so replays can be flagged');
 r = C.familyDecrypt(A, C.familyEncrypt(A, Ap, msgPay), []);
@@ -127,10 +132,10 @@ const mac = C.contactsMac(A, list);
 assert.equal(C.contactsMac(A2, list), mac);
 assert.notEqual(C.contactsMac(A, [{ pub: 'AAA', v: true }, { pub: 'BBB', v: true }]), mac);
 assert.notEqual(C.contactsMac(B, list), mac); pass('contact list MAC detects outside changes');
-C.lockIdentity(A2); assert.ok(A2.dsk.every((x) => x === 0) && A2.ksk.every((x) => x === 0) && A2.xsk.every((x) => x === 0) && A2.mk.every((x) => x === 0)); pass('locking wipes secret keys from memory');
+C.lockIdentity(A2); assert.ok([A2.dsk, A2.ksk, A2.xsk, A2.ssk, A2.mk].every((k) => k.every((x) => x === 0))); pass('locking wipes all secret keys from memory');
 
 // 7. Self-test
-assert.equal(await C.selfTest({ fp: '7121d72e4eb778d761ea5fec461b1856' }), true);
+assert.equal(await C.selfTest({ fp: 'a8eae612af8e7a33ecf6216bd1d68e23' }), true);
 assert.equal(await C.selfTest({ fp: '00' }), false); pass('self-test passes with the known answer and fails otherwise');
 
 // 8. Passwords

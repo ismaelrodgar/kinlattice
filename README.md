@@ -14,7 +14,7 @@ The interface is in English and Spanish and picks the language of your device.
 | --- | --- |
 | My level | A weighted checklist (family, bank, email, phone, computer, crypto) with a 0–100 score and the three most urgent fixes |
 | Vault | Encrypt text or files up to 25 MB with a password: Argon2id (64 MiB) + XChaCha20-Poly1305 inside AES-256-GCM |
-| Family | Each relative creates a key from 24 recovery words. Messages and files use hybrid ML-KEM-1024 + X25519 and are signed with ML-DSA-87 |
+| Family | Each relative creates a key from 24 recovery words. Messages and files use hybrid ML-KEM-1024 + X25519 and carry two signatures, ML-DSA-87 and SLH-DSA |
 | Passwords | Random word phrases (English or Spanish, 11 bits per word) and random passwords, with crack-time estimates |
 | Anti-scam protocol | A family code word, seven rules against the “child in trouble” and cloned-voice scams, and helplines in Spain |
 | How it is built | The Kinlattice-1 layers and their limits, in plain words |
@@ -31,7 +31,7 @@ No installation, no account, no network: the file carries its own fonts, and its
 Kinlattice-1 does not invent any cryptography. It stacks NIST and IETF standards, each with an independent key, so an attacker would have to break all of them at once:
 
 - **Key encapsulation:** ML-KEM-1024 (FIPS 203, the highest security level) combined with X25519.
-- **Signatures:** ML-DSA-87 (FIPS 204, highest level), bound to both people and to a signed date.
+- **Signatures:** two independent ones, ML-DSA-87 (FIPS 204, lattices) and SLH-DSA-SHA2-192f (FIPS 205, hash functions only, category 3), bound to both people and to a signed date. A message is accepted only if both are valid.
 - **Symmetric layers:** XChaCha20-Poly1305 inside AES-256-GCM, with keys from HKDF-SHA-512.
 - **Passwords:** Argon2id with 64 MiB of memory and 3 passes.
 

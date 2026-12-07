@@ -16,6 +16,7 @@ export const T = {
     exeWarn: 'Warning: this file can run code on your device. Do not open it unless you were expecting exactly this file.',
     pressAgain: 'Press the button again to download it anyway.',
     autolocked: 'Locked automatically after 5 minutes without activity.',
+    signing: 'Encrypting and signing twice (ML-DSA and SLH-DSA)…',
     selftestRun: 'Running the self-test…',
     selftestOk: 'Self-test passed in this browser: keys, vault, encryption and signatures checked against known answers.',
     selftestFail: 'Self-test failed in this browser. Do not use Kinlattice here: update the browser or try another one.',
@@ -38,7 +39,7 @@ export const T = {
     notPub: 'That is not a Kinlattice public key.', openFirst: 'Open your key first.', addFirst: 'Add a contact first.',
     writeMsg: 'Write the message or attach a file.',
     sent: (n) => `Encrypted for ${n} and signed by you. Only their key opens it. Send it by WhatsApp or email.`,
-    verified: (n) => `Signed by ${n}. Post-quantum signature verified.`,
+    verified: (n) => `Signed by ${n}. Both post-quantum signatures (ML-DSA and SLH-DSA) verified.`,
     unverified: (w) => `Unknown sender or forged signature. Do not trust this message. Fingerprint: ${w}. The content stays hidden.`,
     e_FORMAT: 'That is not a Kinlattice message. Paste the whole block.', cantOpen: 'Could not open it.',
     words: 'words', chars: 'characters', bitsOf: (b) => `${b} bits of randomness`,
@@ -61,6 +62,7 @@ export const T = {
     exeWarn: 'Atención: este archivo puede ejecutar código en tu dispositivo. No lo abras salvo que esperaras exactamente este archivo.',
     pressAgain: 'Pulsa otra vez el botón para descargarlo igualmente.',
     autolocked: 'Bloqueada automáticamente tras 5 minutos sin actividad.',
+    signing: 'Cifrando y firmando dos veces (ML-DSA y SLH-DSA)…',
     selftestRun: 'Haciendo la autocomprobación…',
     selftestOk: 'Autocomprobación superada en este navegador: llaves, caja fuerte, cifrado y firmas comprobados contra resultados conocidos.',
     selftestFail: 'La autocomprobación ha fallado en este navegador. No uses Kinlattice aquí: actualiza el navegador o prueba otro.',
@@ -83,7 +85,7 @@ export const T = {
     notPub: 'Eso no es una llave pública de Kinlattice.', openFirst: 'Abre tu llave primero.', addFirst: 'Añade antes un contacto.',
     writeMsg: 'Escribe el mensaje o adjunta un archivo.',
     sent: (n) => `Cifrado para ${n} y firmado por ti. Solo su llave lo abre. Envíalo por WhatsApp o correo.`,
-    verified: (n) => `Firmado por ${n}. Firma post-cuántica verificada.`,
+    verified: (n) => `Firmado por ${n}. Las dos firmas post-cuánticas (ML-DSA y SLH-DSA) son correctas.`,
     unverified: (w) => `Remitente desconocido o firma falsa. No te fíes de este mensaje. Huella: ${w}. El contenido queda oculto.`,
     e_FORMAT: 'Eso no es un mensaje de Kinlattice. Pega el bloque completo.', cantOpen: 'No se pudo abrir.',
     words: 'palabras', chars: 'caracteres', bitsOf: (b) => `${b} bits de azar`,
@@ -124,7 +126,9 @@ export const CHECKS = [
   { id: 'crypto', name: ['Crypto', 'Cripto'], items: [
     ['k1', 8, ['Binance (or my exchange) with app or hardware-key 2FA and an anti-phishing code', 'The anti-phishing code appears in their real emails; if it is missing, the email is fake.'], ['Binance (o mi exchange) con 2FA por app o llave física y código antiphishing', 'El código antiphishing aparece en sus correos reales; si no está, es falso.']],
     ['k2', 6, ['Withdrawal address whitelist switched on', 'Even if someone gets into your account, they cannot withdraw to a new address right away.'], ['Lista blanca de direcciones de retirada activada', 'Aunque entren en tu cuenta, no pueden sacar a una dirección nueva al momento.']],
-    ['k3', 6, ['If I hold my own wallet: seed on paper or metal, never in a photo or the cloud', 'And I don’t reuse addresses: a used address exposes its public key.'], ['Si tengo cartera propia: semilla en papel o metal, nunca en foto ni en la nube', 'Y no reutilizo direcciones: una dirección ya usada expone su llave pública.']]] },
+    ['k3', 6, ['If I hold my own wallet: seed on paper or metal, never in a photo or the cloud', 'And I don’t reuse addresses: a used address exposes its public key.'], ['Si tengo cartera propia: semilla en papel o metal, nunca en foto ni en la nube', 'Y no reutilizo direcciones: una dirección ya usada expone su llave pública.']],
+    ['k4', 4, ['My long-term savings are not in addresses that already show their public key', 'Addresses already spent from, very old ones and Taproot ones (bc1p…) show it on the blockchain: a future quantum computer would go for those first. A fresh, unused address hides it until you spend.'], ['Mis ahorros a largo plazo no están en direcciones que ya muestran su llave pública', 'Las direcciones desde las que ya has enviado, las muy antiguas y las Taproot (bc1p…) la muestran en la cadena: un futuro ordenador cuántico iría primero a por ellas. Una dirección nueva y sin usar la oculta hasta que gastas.']],
+    ['k5', 4, ['I follow my network’s post-quantum plan and will move my coins when it is ready', 'Several blockchains are preparing quantum-resistant keys. When your wallet or exchange offers them, move your funds, and only from the official app.'], ['Sigo el plan post-cuántico de mi red y moveré mis monedas cuando esté listo', 'Varias blockchains preparan llaves resistentes a ordenadores cuánticos. Cuando tu cartera o tu exchange las ofrezca, mueve tus fondos, y solo desde la app oficial.']]] },
 ];
 
 export const LEVELS = [
